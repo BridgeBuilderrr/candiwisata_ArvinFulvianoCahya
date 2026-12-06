@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:joy/providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -13,29 +15,50 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _passwordController = TextEditingController();
 
   String _errorText = '';
-
   bool _obscurePassword = true;
 
-  // TODO: 1. Membuat fungsi _signUp
   void _signUp() {
-    String name = _nameController.text.trim();
-    String username = _usernameController.text.trim();
-    String password = _passwordController.text.trim();
+    final name = _nameController.text.trim();
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (name.isEmpty) {
+      setState(() => _errorText = 'Nama tidak boleh kosong');
+      return;
+    }
+
+    if (username.isEmpty) {
+      setState(() => _errorText = 'Nama pengguna tidak boleh kosong');
+      return;
+    }
+
+    if (password.isEmpty) {
+      setState(() => _errorText = 'Kata sandi tidak boleh kosong');
+      return;
+    }
+
+    if (password.length < 6) {
+      setState(() => _errorText = 'Kata sandi minimal 6 karakter');
+      return;
+    }
+
+    setState(() => _errorText = '');
+    context.read<AuthProvider>().signIn(username);
+    Navigator.popUntil(context, (route) => route.isFirst);
   }
 
-  // TODO: 2. Membuat fungsi dispose
   @override
   void dispose() {
-    // TODO: implement dispose
+    _nameController.dispose();
+    _usernameController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sign Up'),
-      ),
+      appBar: AppBar(title: const Text('Sign Up')),
       body: Center(
         child: SingleChildScrollView(
           child: Padding(
@@ -69,9 +92,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
+                          setState(() => _obscurePassword = !_obscurePassword);
                         },
                         icon: Icon(
                           _obscurePassword

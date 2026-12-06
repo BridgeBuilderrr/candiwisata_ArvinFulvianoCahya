@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:joy/providers/auth_provider.dart';
+import 'package:joy/screens/sign_up_screen.dart';
 import 'package:provider/provider.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -86,7 +87,14 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 const SizedBox(height: 10),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SignUpScreen(),
+                      ),
+                    );
+                  },
                   child: const Text('Belum punya akun? Daftar di sini.'),
                 ),
               ],
