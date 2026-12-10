@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:joy/providers/auth_provider.dart';
 import 'package:joy/providers/favorite_provider.dart';
 import 'package:joy/screens/sign_in_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileInfoItem extends StatelessWidget {
   final IconData icon;
@@ -38,20 +42,86 @@ class ProfileInfoItem extends StatelessWidget {
               ],
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(fontSize: 16),
-            ),
-          ),
+          Expanded(child: Text(value, style: const TextStyle(fontSize: 16))),
         ],
       ),
     );
   }
 }
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  static const _profileImagePathKey = 'profile_image_path';
+
+  final ImagePicker _imagePicker = ImagePicker();
+  String? _profileImagePath;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfileImage();
+  }
+
+  Future<void> _loadProfileImage() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final imagePath = preferences.getString(_profileImagePathKey);
+      if (!mounted) return;
+      setState(() => _profileImagePath = imagePath);
+    } catch (error) {
+      if (!mounted) return;
+      _showError('Gagal memuat gambar profil: $error');
+    }
+  }
+
+  Future<void> _showImageSourcePicker() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('Ambil foto dengan kamera'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Pilih dari galeri'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (source == null || !mounted) return;
+
+    try {
+      final image = await _imagePicker.pickImage(source: source);
+      if (image == null) return;
+
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_profileImagePathKey, image.path);
+      if (!mounted) return;
+      setState(() => _profileImagePath = image.path);
+    } catch (error) {
+      if (!mounted) return;
+      _showError('Gagal memilih gambar profil: $error');
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,14 +153,31 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           shape: BoxShape.circle,
                         ),
-                        child: const CircleAvatar(
-                          radius: 50,
-                          backgroundImage: AssetImage('images/placeholder_image.png'),
+                        child: ClipOval(
+                          child: SizedBox(
+                            width: 100,
+                            height: 100,
+                            child: _profileImagePath == null
+                                ? Image.asset(
+                                    'images/placeholder_image.png',
+                                    fit: BoxFit.cover,
+                                  )
+                                : Image.file(
+                                    File(_profileImagePath!),
+                                    fit: BoxFit.cover,
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            Image.asset(
+                                              'images/placeholder_image.png',
+                                              fit: BoxFit.cover,
+                                            ),
+                                  ),
+                          ),
                         ),
                       ),
                       if (auth.isSignedIn)
                         IconButton(
-                          onPressed: () {},
+                          onPressed: _showImageSourcePicker,
                           icon: Icon(
                             Icons.camera_alt,
                             color: Colors.deepPurple[50],
