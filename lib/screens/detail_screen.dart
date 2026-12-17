@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:joy/screens/profile_screen.dart';
 import 'package:joy/models/candi.dart';
 
@@ -19,9 +19,7 @@ class DetailScreen extends StatelessWidget {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const ProfileScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const ProfileScreen()),
           );
         },
         child: const Icon(Icons.person),
@@ -101,10 +99,7 @@ class DetailScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.place,
-                        color: Colors.red,
-                      ),
+                      const Icon(Icons.place, color: Colors.red),
                       const SizedBox(width: 8),
                       const SizedBox(
                         width: 70,
@@ -113,18 +108,13 @@ class DetailScreen extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Expanded(
-                        child: Text(': ${candi.location}'),
-                      ),
+                      Expanded(child: Text(': ${candi.location}')),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.calendar_month,
-                        color: Colors.blue,
-                      ),
+                      const Icon(Icons.calendar_month, color: Colors.blue),
                       const SizedBox(width: 8),
                       const SizedBox(
                         width: 70,
@@ -133,18 +123,13 @@ class DetailScreen extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Expanded(
-                        child: Text(': ${candi.built}'),
-                      ),
+                      Expanded(child: Text(': ${candi.built}')),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.house,
-                        color: Colors.green,
-                      ),
+                      const Icon(Icons.house, color: Colors.green),
                       const SizedBox(width: 8),
                       const SizedBox(
                         width: 70,
@@ -153,9 +138,7 @@ class DetailScreen extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Expanded(
-                        child: Text(': ${candi.type}'),
-                      ),
+                      Expanded(child: Text(': ${candi.type}')),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -164,16 +147,10 @@ class DetailScreen extends StatelessWidget {
                   // Deskripsi
                   const Text(
                     'Deskripsi',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    candi.description,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  Text(candi.description, style: const TextStyle(fontSize: 14)),
                 ],
               ),
             ),
@@ -186,10 +163,7 @@ class DetailScreen extends StatelessWidget {
                   Divider(color: Colors.deepPurple.shade100),
                   const Text(
                     'Galeri',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
@@ -225,12 +199,13 @@ class DetailScreen extends StatelessWidget {
                                       child: CircularProgressIndicator(),
                                     ),
                                   ),
-                                  errorWidget: (context, url, error) => Container(
-                                    width: 120,
-                                    height: 120,
-                                    color: Colors.deepPurple[50],
-                                    child: const Icon(Icons.error),
-                                  ),
+                                  errorWidget: (context, url, error) =>
+                                      Container(
+                                        width: 120,
+                                        height: 120,
+                                        color: Colors.deepPurple[50],
+                                        child: const Icon(Icons.error),
+                                      ),
                                 ),
                               ),
                             ),
@@ -242,10 +217,7 @@ class DetailScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   const Text(
                     'Tap untuk memperbesar',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.black54,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
               ),

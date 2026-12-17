@@ -1,20 +1,4 @@
-// import 'package:flutter/material.dart';
-
-// class MyWidget extends StatefulWidget {
-//   const new({super.key});
-
-//   @override
-//   State<MyWidget> createState() => _MyWidgetState();
-// }
-
-// class _MyWidgetState extends State<MyWidget> {
-//   @override
-//   Widget build(BuildContext context) {
-//     return const Placeholder();
-//   }
-// }
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:joy/data/candi_data.dart';
 import 'package:joy/models/candi.dart';
 import 'package:joy/widgets/item_card.dart';

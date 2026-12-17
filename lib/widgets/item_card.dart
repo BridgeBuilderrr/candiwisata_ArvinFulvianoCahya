@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:joy/screens/detail_screen.dart';
 import 'package:joy/models/candi.dart';
 

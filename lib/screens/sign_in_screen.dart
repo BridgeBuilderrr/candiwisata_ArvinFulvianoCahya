@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:joy/providers/auth_provider.dart';
 import 'package:joy/screens/sign_up_screen.dart';
 import 'package:provider/provider.dart';
@@ -37,6 +37,13 @@ class _SignInScreenState extends State<SignInScreen> {
 
     context.read<AuthProvider>().signIn(name);
     Navigator.pop(context);
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -90,9 +97,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => const SignUpScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
                     );
                   },
                   child: const Text('Belum punya akun? Daftar di sini.'),
