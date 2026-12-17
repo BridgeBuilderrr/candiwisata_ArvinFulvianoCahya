@@ -1,8 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:joy/data/candi_data.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:joy/providers/auth_provider.dart';
 import 'package:joy/providers/favorite_provider.dart';
-import 'package:joy/screens/detail_screen.dart';
 import 'package:joy/screens/profile_screen.dart';
 import 'package:joy/screens/search_screen.dart';
 import 'package:joy/screens/favorite_screen.dart';
@@ -51,7 +49,7 @@ class _MainScreenState extends State<MainScreen> {
   // TODO: 1. Deklarasikan variabel
   int _currentIndex = 0;
 
-  final List<Widget> _children = [
+  final List<Widget> _children = const [
     HomeScreen(),
     SearchScreen(),
     FavoriteScreen(),

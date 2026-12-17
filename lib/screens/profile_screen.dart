@@ -1,10 +1,10 @@
-import 'dart:io';
-
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:joy/providers/auth_provider.dart';
 import 'package:joy/providers/favorite_provider.dart';
 import 'package:joy/screens/sign_in_screen.dart';
+import 'package:joy/utils/profile_image_storage.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,23 +26,28 @@ class ProfileInfoItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          SizedBox(
-            width: 130,
+          Expanded(
+            flex: 2,
             child: Row(
               children: [
                 Icon(icon, color: Colors.deepPurple),
                 const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 16))),
+          Expanded(
+            flex: 3,
+            child: Text(value, style: const TextStyle(fontSize: 16)),
+          ),
         ],
       ),
     );
@@ -57,9 +62,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const _profileImagePathKey = 'profile_image_path';
+  static const _profileImageKey = 'profile_image_path';
 
-  final ImagePicker _imagePicker = ImagePicker();
+  final ImagePicker _picker = ImagePicker();
   String? _profileImagePath;
 
   @override
@@ -69,58 +74,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadProfileImage() async {
-    try {
-      final preferences = await SharedPreferences.getInstance();
-      final imagePath = preferences.getString(_profileImagePathKey);
-      if (!mounted) return;
-      setState(() => _profileImagePath = imagePath);
-    } catch (error) {
-      if (!mounted) return;
-      _showError('Gagal memuat gambar profil: $error');
+    final preferences = await SharedPreferences.getInstance();
+    final savedPath = preferences.getString(_profileImageKey);
+    if (savedPath == null) return;
+
+    if (await profileImageExists(savedPath)) {
+      if (mounted) setState(() => _profileImagePath = savedPath);
+    } else {
+      await preferences.remove(_profileImageKey);
     }
   }
 
-  Future<void> _showImageSourcePicker() async {
+  Future<void> _getImage(ImageSource source) async {
+    try {
+      final pickedImage = await _picker.pickImage(
+        source: source,
+        maxWidth: 1200,
+        imageQuality: 85,
+      );
+      if (pickedImage == null) return;
+
+      final savedPath = await persistProfileImage(pickedImage);
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_profileImageKey, savedPath);
+      if (mounted) setState(() => _profileImagePath = savedPath);
+    } catch (error) {
+      if (!mounted) return;
+      final message = kIsWeb
+          ? 'Gambar profil tidak dapat dipilih.'
+          : 'Gambar profil gagal disimpan: $error';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _showPicker() async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (context) => SafeArea(
-        child: Wrap(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: const Icon(Icons.camera_alt),
-              title: const Text('Ambil foto dengan kamera'),
-              onTap: () => Navigator.pop(context, ImageSource.camera),
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Image Source',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('Pilih dari galeri'),
+              title: const Text('Gallery'),
               onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Camera'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
             ),
           ],
         ),
       ),
     );
-
-    if (source == null || !mounted) return;
-
-    try {
-      final image = await _imagePicker.pickImage(source: source);
-      if (image == null) return;
-
-      final preferences = await SharedPreferences.getInstance();
-      await preferences.setString(_profileImagePathKey, image.path);
-      if (!mounted) return;
-      setState(() => _profileImagePath = image.path);
-    } catch (error) {
-      if (!mounted) return;
-      _showError('Gagal memilih gambar profil: $error');
-    }
-  }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    if (source != null) await _getImage(source);
   }
 
   @override
@@ -153,31 +169,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           shape: BoxShape.circle,
                         ),
-                        child: ClipOval(
-                          child: SizedBox(
-                            width: 100,
-                            height: 100,
-                            child: _profileImagePath == null
-                                ? Image.asset(
-                                    'images/placeholder_image.png',
-                                    fit: BoxFit.cover,
-                                  )
-                                : Image.file(
-                                    File(_profileImagePath!),
-                                    fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            Image.asset(
-                                              'images/placeholder_image.png',
-                                              fit: BoxFit.cover,
-                                            ),
-                                  ),
-                          ),
+                        child: CircleAvatar(
+                          radius: 50,
+                          backgroundImage: _profileImagePath == null
+                              ? const AssetImage('images/placeholder_image.png')
+                              : profileImageProvider(_profileImagePath!),
                         ),
                       ),
                       if (auth.isSignedIn)
                         IconButton(
-                          onPressed: _showImageSourcePicker,
+                          onPressed: _showPicker,
                           icon: Icon(
                             Icons.camera_alt,
                             color: Colors.deepPurple[50],
